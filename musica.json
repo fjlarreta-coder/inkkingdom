@@ -1,5 +1,5 @@
 {
-  "plaza":      ["market.webm"],
+  "plaza":      ["square.webm"],
   "campo":      ["overwalk.webm"],
   "granja":     ["music.webm"],
   "nieve":      ["snow.webm"],
@@ -14,6 +14,7 @@
   "noche":      ["night.webm"],
   "dragon":     ["dragon.webm"],
   "encierro":   ["encierro.webm"],
+  "puerto":     ["harbor.webm"],
 
   "bosque":     [],
   "biblioteca": [],
@@ -21,6 +22,6 @@
   "lectura":    [],
 
   "creditos": [
-    "Procession of the Dorian, High-Altitude Silence, Stone Hall Struggle, Market Day Mirth, Deep Dungeon Pulse, The Overwalk, Lakeside Arpeggio, Morgana, The Desert, Cemetery, The Tower, Fireflies Among Conifers, Dragofly y The Celtic Chase"
+    "The Village Square Dance, Procession of the Dorian, High-Altitude Silence, Stone Hall Struggle, Deep Dungeon Pulse, The Overwalk, Lakeside Arpeggio, Morgana, The Desert, Cemetery, The Tower, Fireflies Among Conifers, Dragofly, The Celtic Chase y Salt and Swagger"
   ]
 }

@@ -294,7 +294,7 @@ body.touch #hud{width:200px;padding:6px 10px}
   <div id="toast" class="card"></div>
   <div id="hint" class="card"></div>
   <div id="panel" class="card" role="dialog" aria-live="polite"></div>
-  <div id="help">WASD: andar · Espacio: atacar · E: hablar / usar<br><b>X: mi examen</b> · J: misiones · C: crónica · N: mapa · P: poción · M: música · rueda: zoom</div>
+  <div id="help">WASD: andar · Espacio: atacar · E: hablar / usar<br><b>X: mi examen</b> · J: misiones · C: crónica · N: mapa · P: poción · M: música · K: efectos · rueda: zoom</div>
   <div id="touch">
     <div id="joyZone"><div id="joyHint">Arrastra<br>para andar</div><div id="joy"><i></i></div></div>
     <button class="tbtn" id="bAtk">⚔️<small>Atacar</small></button>
@@ -305,6 +305,7 @@ body.touch #hud{width:200px;padding:6px 10px}
       <button class="tbtn" id="bChron" title="Crónica">📖</button>
       <button class="tbtn" id="bPot" title="Poción">🧪</button>
       <button class="tbtn" id="bMus" title="Música">🔊</button>
+      <button class="tbtn" id="bSfx" title="Efectos de sonido">🔔</button>
       <button class="tbtn" id="bExit" title="Salir del castillo">🚪</button>
     </div>
   </div>
@@ -3781,7 +3782,7 @@ async function main(){
     if(state.coins < price(item.cost)){ say(n, `<p>Te faltan monedas: cuesta ${price(item.cost)} y tienes ${state.coins}.</p>`); return; }
     runQuiz({title:`${n.def.name}: «${item.ask}»`, color:n.def.color, n:1, time:0, feather:false, types:["mc","type"], hint:"Responde bien en inglés para que te lo venda.",
       onEnd:(ok)=>{
-        if(ok){ state.coins -= price(item.cost); item.give(); renderHud(); save(); say(n, `<p><b>Thank you!</b> ${item.done}</p>`); }
+        if(ok){ sfx("buy"); state.coins -= price(item.cost); item.give(); renderHud(); save(); say(n, `<p><b>Thank you!</b> ${item.done}</p>`); }
         else say(n, `<p><i>«Sorry? I don't understand…»</i> Sin buena respuesta no hay venta. ¡Inténtalo otra vez!</p>`);
       }});
   }
@@ -3864,6 +3865,7 @@ async function main(){
       onEnd:(ok)=>{ if(!ok){ toast("El seto no se mueve. Prueba otra vez.", 2); return; } state.maze = state.maze||{}; state.maze[gt.id] = true; syncZoneState(); gainPoints(15); toast("¡Las flores se apartan y abren el camino!", 2.5); save(); }});
   }
   function openMazeChest(){
+    sfx("chest"); sfx("latch", null, 0.35);
     mazeChest.opened = true; state.mazeChest = true; playAct(mazeChest.c, "open", true);
     gainCoins(25); state.feathers += 2; gainPoints(80); renderHud(); save();
     showPanel("El corazón del laberinto", "<p>¡Lo has conseguido! El cofre del laberinto guarda <b>25 monedas, 2 Plumas de la Verdad y +80 puntos</b>.</p>", "#e7a6c8");
@@ -4645,6 +4647,7 @@ async function main(){
   }
   function openTheory(rid, si){
     const sh = HALLS[rid].shelves[si];
+    sfx("page", null, 0.12);
     showPanel(sh.t, theoryHtml(sh), "#c9a87a", [
       {t:"🃏 Tarjetas", f:()=>openShelf(rid, si, false, true)},
       {t:"✍️ Ponme a prueba (5)", alt:true, f:()=>shelfTest(rid, si)},
@@ -4873,7 +4876,7 @@ async function main(){
     if(cur && mode==="inside") leaveInteriorQuiet();
     const it = interiors[id] || buildInterior(id);
     const th = it.r.theme;
-    cur = it; mode = "inside"; L = it.L;
+    cur = it; mode = "inside"; L = it.L; sfx("doorIn");
     outside.visible = false; it.g.visible = true;
     hemi.intensity = 0.16; hemi.color.set(th.amb); sun.intensity = 0.05;
     scene.background = new THREE.Color(th.bg);
@@ -4892,6 +4895,7 @@ async function main(){
     renderHud();
   }
   function exitCastle(){
+    sfx("doorOut");
     const d = doors.find(d=>d.id===(cur.r.door||cur.r.id));
     if(cur.guard){ scene.remove(cur.guard.g); cur.guard = null; }
     enemies.forEach(e=>scene.remove(e.g)); enemies = [];
@@ -4957,7 +4961,7 @@ async function main(){
     if(seal){ showPanel("Torre de Grom", `<p>${seal}</p>`, "#9b7bff"); return; }
     if(!towerIt) towerIt = buildTower();
     const it = towerIt;
-    cur = it; mode = "inside"; L = it.L;
+    cur = it; mode = "inside"; L = it.L; sfx("doorIn");
     outside.visible = false; it.g.visible = true;
     hemi.intensity = 0.35; hemi.color.set("#b9a6ff"); sun.intensity = 0.05;
     scene.background = new THREE.Color("#0a0710");
@@ -5062,12 +5066,45 @@ async function main(){
     if(state.bossHp[rid]===0 && !state.conquered[rid]) dropKey(it, it.boss.x, it.boss.z);
   }
 
+  /* ===================== Efectos de sonido (Kenney.nl, CC0; incrustados, sin archivos externos) ===================== */
+  // Los sonidos vienen de sfx.json en la carpeta de archivos (GitHub). Si no está, el juego funciona igual, sin efectos.
+  const SFX_VOL = {ok:0.45, ko:0.4, coin:0.4, buy:0.4, doorIn:0.45, doorOut:0.4, chest:0.45, latch:0.35, open:0.3, close:0.25, page:0.35, click:0.22, step:0.1, talk:0.28, hurt:0.5, swing:0.28, hit:0.45, chop:0.45, key:0.45};
+  let sfxOn = true; try { sfxOn = localStorage.getItem("ink_sfx")!=="0"; } catch(e){}
+  let sctx = null, stepT = 0.1; const SBUF = {};
+  function sfxInit(){
+    if(sctx) return;
+    try { sctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ sctx = null; return; }
+    const base = (typeof BOOT!=="undefined" && BOOT && BOOT.assetBase) || "";
+    fetch(base + "sfx.json").then(r=>r.ok ? r.json() : null).then(j=>{ if(!j) return;
+      Object.keys(j).forEach(k=>{ try { const bin = atob(String(j[k]).split(",")[1]), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+        sctx.decodeAudioData(u.buffer, b=>{ SBUF[k] = b; }, ()=>{}); } catch(e){} }); }).catch(()=>{});
+  }
+  function sfx(k, vol, delay){
+    if(!sfxOn) return;
+    sfxInit(); if(!sctx) return;
+    if(sctx.state==="suspended") sctx.resume().catch(()=>{});
+    let b = SBUF[k];
+    if(!b){ const vs = Object.keys(SBUF).filter(x=>x.length>k.length && x.startsWith(k) && /^\d+$/.test(x.slice(k.length))); if(!vs.length) return; b = SBUF[vs[Math.floor(Math.random()*vs.length)]]; }
+    try { const src = sctx.createBufferSource(), g = sctx.createGain();
+      src.buffer = b; src.playbackRate.value = /^(ok|ko|key)$/.test(k) ? 1 : 0.93 + Math.random()*0.14;
+      g.gain.value = (vol!=null ? vol : (SFX_VOL[k]!=null ? SFX_VOL[k] : 0.35)) * (isFocus() ? 0.6 : 1);
+      src.connect(g); g.connect(sctx.destination); src.start(sctx.currentTime + (delay||0));
+      window.__sfxLog && window.__sfxLog.push(k);
+    } catch(e){}
+  }
+  function toggleSfx(){ sfxOn = !sfxOn; try { localStorage.setItem("ink_sfx", sfxOn ? "1" : "0"); } catch(e){} const b = document.getElementById("bSfx"); if(b) b.textContent = sfxOn ? "🔔" : "🔕"; toast(sfxOn ? "Efectos de sonido: sí" : "Efectos de sonido: no"); if(sfxOn) sfx("click"); }
+  ["pointerdown","keydown","touchstart"].forEach(ev=>window.addEventListener(ev, sfxInit, {once:true, passive:true}));
+  document.addEventListener("click", e=>{ const b = e.target && e.target.closest && e.target.closest("button"); if(b && b.id!=="bSfx") sfx("click"); }, true);
+  setTimeout(()=>{ const b = document.getElementById("bSfx"); if(b && !sfxOn) b.textContent = "🔕"; }, 0);
+  window.__sfx = { play:sfx, get loaded(){ return Object.keys(SBUF); }, get on(){ return sfxOn; } };
+
   /* ===================== Interfaz ===================== */
   const panel = $("panel");
   const panelOpen = () => panel.style.display==="block";
   let panelLock = false;     // preguntas en curso: no se puede cerrar
-  function closePanel(){ if(panelLock) return; panel.style.display="none"; panel.innerHTML=""; }
+  function closePanel(){ if(panelLock) return; if(panel.style.display==="block") sfx("close"); panel.style.display="none"; panel.innerHTML=""; }
   function showPanel(title, html, color, buttons){
+    if(panel.style.display!=="block") sfx("open");
     panel.style.display = "block";
     const btns = (buttons||[{t:"Cerrar", f:closePanel}]);
     panel.innerHTML = `<h3>${color?`<span class="dot" style="background:${color}"></span>`:""}${title}</h3>${html}<div class="nav">${btns.map((b,i)=>`<button data-b="${i}" class="${b.alt?"alt":""}">${b.t}</button>`).join("")}</div>`;
@@ -5104,12 +5141,12 @@ async function main(){
   function hurt(n, why){
     const dmg = state.shield ? Math.round(n*0.6) : n;
     state.hp = Math.max(0, state.hp - dmg);
-    flash(); renderHud();
+    sfx("hurt"); flash(); renderHud();
     if(why) toast(why+` (−${dmg} de vida)`);
     return dmg;
   }
   function gainPoints(n){ state.points += n; renderHud(); }
-  function gainCoins(n){ state.coins += n; renderHud(); }
+  function gainCoins(n){ if(n>0) sfx("coin"); state.coins += n; renderHud(); }
 
   /* ===================== Preguntas: tipos, selección adaptativa y corrección ===================== */
   let quiz = null;
@@ -5236,13 +5273,14 @@ async function main(){
     if(q.type!=="mc" && ans!==null && !String(ans).trim()) return;   // no se envía vacío
     if(z.o.silent){
       const ok = ans!==null && isRight(q, ans);
-      z.answered = true; z.res.push(ok); if(ok) z.ok++; record(q, ok); if(!ok) logErr(q, ans);
+      z.answered = true; sfx(ok ? "ok" : "ko"); z.res.push(ok); if(ok) z.ok++; record(q, ok); if(!ok) logErr(q, ans);
       if(z.o.onAnswer) z.o.onAnswer(ok, q);
       setTimeout(advanceQ, 120);
       return;
     }
     z.answered = true; z.chosen = ans; z.auto = q.type==="mc" ? 3.2 : 4.5;
     const ok = ans!==null && isRight(q, ans);
+    sfx(ok ? "ok" : "ko");
     setTimeout(()=>{ panel.classList.remove("qok","qko"); void panel.offsetWidth; panel.classList.add(ok ? "qok" : "qko"); const pp = document.createElement("div"); pp.className = "qpop"; pp.textContent = ok ? (z.o.title && /Duelo|ataca/.test(z.o.title) ? "⚔️" : "✅") : "❌"; panel.appendChild(pp); setTimeout(()=>pp.remove(), 950); }, 30);
     z.res.push(ok);
     record(q, ok); if(!ok) logErr(q, ans);
@@ -5379,7 +5417,7 @@ async function main(){
   /* ===================== Diálogos con personajes ===================== */
   const say = (n, html, buttons) => showPanel(INOCENTES ? flipName(n.def.name) : n.def.name, html, n.def.color, buttons);
   function talk(n){
-    const id = n.def.id; state.talked[id] = true;
+    const id = n.def.id; state.talked[id] = true; sfx("talk");
     playAct(n, "yes", true);
     const Qs = state.quests;
     if(id==="queen"){
@@ -5413,7 +5451,7 @@ async function main(){
         {t:"¡A correr!", f:startEncierro}, {t:"Ahora no", alt:true, f:closePanel}]);
     } else if(id==="fisher"){
       say(n, `<p>${pick(["¡Shhh! Que se asustan las palabras. Aquí no pesco peces: pesco letras sueltas y las ordeno. ¿Te animas?","El otro día pesqué una «butterfly». Se me escapó volando, claro.","Dicen que en el fondo del lago hay una «s» de tercera persona que nadie usa. Pobrecita."])}</p><p><b>Pesca de palabras:</b> 5 palabras desordenadas. Cada acierto, 2 monedas.</p>`, [
-        {t:"Llévame a la isla (5 🪙)", f:()=>{ if(state.coins<5){ say(n, "<p>El viaje cuesta 5 monedas. ¡Ni un pez menos!</p>"); return; } state.coins -= 5; renderHud(); save(); sailTo(ISLAND_LAND, "Edmund rema hasta la isla… «¡Agárrate, que este lago tiene olas de pensamiento!»"); }},
+        {t:"Llévame a la isla (5 🪙)", f:()=>{ if(state.coins<5){ say(n, "<p>El viaje cuesta 5 monedas. ¡Ni un pez menos!</p>"); return; } sfx("buy"); state.coins -= 5; renderHud(); save(); sailTo(ISLAND_LAND, "Edmund rema hasta la isla… «¡Agárrate, que este lago tiene olas de pensamiento!»"); }},
         {t:"¡A pescar!", f:()=>runQuiz({title:"Pesca de palabras", color:"#4fa3c7", n:5, time:0, tags:["anagram"], types:["letters"], hint:"Toca las letras en orden o escríbelas.", onAnswer:(ok)=>ok?(gainCoins(2),"+2 monedas."):"", onEnd:(ok)=>showPanel("Pesca de palabras", `<p>Has pescado <b>${ok} de 5</b>. ${ok===5?"¡Pesca perfecta! Ni Edmund pesca tanto.":"Vuelve cuando quieras, el lago no se va."}</p>`, "#4fa3c7")})},
         {t:"Ahora no", alt:true, f:closePanel}]);
     } else if(id==="farmer"){
@@ -5685,7 +5723,7 @@ async function main(){
     const html = `<p>¡Lo mejor del reino a precios de risa! (De mi risa.)</p><p>Tienes <b>${state.coins}</b> monedas · ${state.potions} pociones · ${state.feathers} plumas${state.shield?" · escudo":""}.</p>
       <div class="shop">${items.map((it,i)=>`<button data-s="${i}" ${(!it.ok()||state.coins<it.cost)?"disabled style='opacity:.5'":""}><span>${it.t}</span><b>${it.cost} 🪙</b></button>`).join("")}</div>`;
     say(n, html);
-    panel.querySelectorAll("button[data-s]").forEach(b=> b.onclick = ()=>{ const it = items[Number(b.dataset.s)]; if(state.coins>=it.cost && it.ok()){ state.coins -= it.cost; it.f(); renderHud(); save(); openShop(n); } });
+    panel.querySelectorAll("button[data-s]").forEach(b=> b.onclick = ()=>{ const it = items[Number(b.dataset.s)]; if(state.coins>=it.cost && it.ok()){ sfx("buy"); state.coins -= it.cost; it.f(); renderHud(); save(); openShop(n); } });
   }
   function openQuests(){
     const Qs = state.quests;
@@ -5813,6 +5851,7 @@ async function main(){
       ${row("Botica: Wizard Shop", "Muebles, pociones, caldero y objetos de la botica.")}
       ${row("Dragón: Cethiel's Dragon 3D, de Drummyfish (OpenGameArt)", "Basado en el dragón 2D de Cethiel. Licencia CC0. Animaciones de vuelo y sueño hechas para este juego.")}
       ${row("Efectos de golpe: Stylized Hit FX, de Binbun3D (bun3d.com)", "Licencia CC0.")}
+      ${row("Efectos de sonido", "Kenney (kenney.nl), dominio público CC0.")}
       ${row("Música", MUSIC_CREDITS.length ? MUSIC_CREDITS.map(esc).join("<br>") : "Procession of the Dorian, High-Altitude Silence, Stone Hall Struggle, Market Day Mirth, Deep Dungeon Pulse, The Overwalk y Lakeside Arpeggio.")}
       ${row("Tecnología", "three.js (licencia MIT) · tipografía Fredoka (Google Fonts, SIL Open Font License).")}`, "#6c8fe0", [{t:"Volver", f:openCronica}]);
   }
@@ -5840,21 +5879,21 @@ async function main(){
   function nearest(list, r, filt){ let best=null, bd=r; for(const o of list){ if(filt && !filt(o)) continue; const d=Math.hypot(o.x-P.x, o.z-P.z); if(d<bd){ bd=d; best=o; } } return best; }
   function heroAttack(){
     if(panelOpen() || attackCool>0 || flight) return;
-    attackCool = 0.6; playAct(H, "attack", true);
+    attackCool = 0.6; playAct(H, "attack", true); sfx("swing");
     if(mode!=="inside") return;
     combatT = Math.max(combatT, 4);
     const e = nearest(enemies, 1.9, e=>!e.dead);
     if(e){
       e.hp -= wDmg(); e.stun = Math.max(e.stun, 0.5);
       const ax=e.x-P.x, az=e.z-P.z, ad=Math.hypot(ax,az)||1; moveEnt(L, e, ax/ad*0.5, az/ad*0.5, 0.3);
-      hitFX(e.x, e.y+0.6, e.z, 0.6);
+      hitFX(e.x, e.y+0.6, e.z, 0.6); sfx("hit");
       if(e.hp<=0){ killEnemy(e); } else toast("¡Golpe!", 0.8);
       return;
     }
     if(boss && boss.hp>0 && Math.hypot(boss.x-P.x, boss.z-P.z)<2.4){ toast(`${LORE[cur.r.id].chief} se ríe: solo las respuestas correctas le hacen daño.`); return; }
     const cr = nearest(cur.crates, 1.6, c=>!c.broken);
     if(cr){
-      cr.broken = true; state.broken[cr.id] = true; cr.o.parent.remove(cr.o); L.solid.delete(cr.x+","+cr.z);
+      cr.broken = true; sfx("chop"); state.broken[cr.id] = true; cr.o.parent.remove(cr.o); L.solid.delete(cr.x+","+cr.z);
       if(Math.random()<0.55){ const n = 1+Math.floor(Math.random()*3); gainCoins(n); toast(`Dentro había ${n} moneda${n>1?"s":""}.`); }
       else { state.hp = Math.min(100, state.hp+15); renderHud(); toast("Un corazón: +15 de vida."); }
       save();
@@ -5941,6 +5980,7 @@ async function main(){
       onEnd:(ok)=>{ if(ok) reallyOpenChest(ch); else toast("La cerradura no cede. Inténtalo otra vez.", 2.4); }});
   }
   function reallyOpenChest(ch){
+    sfx("chest"); sfx("latch", null, 0.35);
     ch.opened = true; state.opened[ch.id] = true; playAct(ch.c, "open", true);
     L.solid.delete(ch.x+","+ch.z);
     if(ch.kind==="secreto"){
@@ -5998,6 +6038,7 @@ async function main(){
   }
   function conquer(rid){
     state.conquered[rid] = true; state.mastery[rid] = Math.max(state.mastery[rid]||0, 80);
+    sfx("key"); setTimeout(()=>chime([1046.5, 1318.5, 1568, 2093]), 250);
     gainPoints(100); renderHud(); save();
     if(keysCount()===REGIONS.length) showPanel("¡Inglés vuelve a hablar!", `<p>${fill(STORY.ending)}</p><p>Rango final: <b>${rankOf(state.points)}</b> · ${state.points} puntos.</p>`, "#f0b44c");
     else showPanel(`${regionById(rid).name}: ¡conquistado!`, `<p>${fill(LORE[rid].victory)}</p><p>Llaves: <b>${keysCount()}/${REGIONS.length}</b>. +100 puntos.</p>`, "#f0b44c");
@@ -6030,6 +6071,7 @@ async function main(){
     if(e.code==="KeyP") drinkPotion();
     if(e.code==="KeyN"){ if(panelOpen()) closePanel(); else openMap(); }
     if(e.code==="KeyM") toggleMusic();
+    if(e.code==="KeyK") toggleSfx();
     if(e.code==="Escape" && !dead) closePanel();
     if(e.code==="KeyQ" && mode==="inside" && !dead && !panelOpen()) exitCastle();
   });
@@ -6070,6 +6112,7 @@ async function main(){
     tap("bChron", ()=>{ if(quiz) return; if(panelOpen()) closePanel(); else openCronica(); });
     tap("bPot", ()=>drinkPotion());
     tap("bMus", ()=>{ toggleMusic(); $("bMus").textContent = musicOn ? "🔊" : "🔇"; });
+    tap("bSfx", ()=>toggleSfx());
     tap("bExit", ()=>{ if(mode==="inside" && !dead && !panelOpen()) exitCastle(); });
     // evitar el zoom y el desplazamiento del navegador al jugar
     document.addEventListener("gesturestart", e=>e.preventDefault());
@@ -6298,7 +6341,8 @@ async function main(){
       if(!flight) moveEnt(L, P, mx*SPEED*dt, mz*SPEED*dt, mode==="inside" ? 0.2 : 0.26);
       let diff = Math.atan2(mx,mz) - faceAngle; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       faceAngle += diff*(1-Math.exp(-dt*(flight ? 4 : 12)));
-    }
+      if(!flight){ stepT -= dt; if(stepT<=0){ stepT = 0.36; sfx("step", mode==="inside" ? 0.12 : 0.07); } }
+    } else stepT = 0.1;
     if(mode==="outside") updateDragon(dt);
     if(flight){ updateFlight(dt, mx, mz, moving); playAct(H, "idle", false); }
     else if(!(H.lock>0)) playAct(H, moving ? "walk" : "idle", false);
