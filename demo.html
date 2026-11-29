@@ -263,7 +263,7 @@ body.touch #hud{width:200px;padding:6px 10px}
 .rd-texts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:640px){.rd-texts{grid-template-columns:1fr}}
 .rd-card{border:2px solid #e6dccb;border-radius:10px;padding:6px 9px;background:#fffdf8;font-size:14px;line-height:1.5}
-.rd-card.sel{border-color:#9a8f86;background:#f7f2ea}.rd-card.ans{border-color:#4fa35a}
+.rd-card.sel{border-color:#9a8f86;background:#f7f2ea}.rd-card.ans{border-color:#4fa35a}.rd-card.trap{border-color:#e0a040;border-style:dashed}
 #panel .rd-pick{font-size:13px;padding:2px 9px;min-width:30px;box-shadow:none;background:#e6dccb;color:#4a3d30}
 .rd-card.sel .rd-pick{background:#9a8f86;color:#fff}
 .rd-s{cursor:pointer;border-radius:3px}
@@ -1962,89 +1962,151 @@ Object.assign(THEORY, {
     ojo:["Cuenta las palabras: entre 100 y 120.","Revisa los verbos irregulares en pasado.","Deja una línea entre párrafos."]}
 });
 
-/* ===== Caverna de Murn: lecturas tipo B1 Preliminary Reading Part 2 (textos propios) =====
-   Cada texto: [título, frase0, frase1…]. Cada persona: ans = letra; key = índices (sin contar el título) de las frases que lo justifican. */
+/* ===== Caverna de Murn: lecturas tipo B1 Preliminary Reading Part 2 (textos propios, nunca los del examen) =====
+   Formato (v2):
+   texts: { A:{t:"Título", f:["fragmento 0", "fragmento 1", …]}, … }   ← fragmentos que se pueden subrayar
+   people: [{ n:"Nombre",
+              f:["fragmento 0", …],                 ← lo que busca la persona, en fragmentos subrayables
+              need:[[p, [e…]], …],                  ← cada requisito: fragmento p de la persona y los fragmentos e del texto correcto que lo demuestran (vale cualquiera)
+              ans:"B",                               ← texto correcto
+              trap:["D", "explicación"],             ← texto trampa (cumple casi todo) y por qué no vale
+              why:"explicación" }]
+   Cada texto correcto responde solo a una persona; sobran tres textos (y varios cumplen parte de lo que buscan). */
 const RSETS = [
- {id:"r1", title:"Weekend Workshops", intro:"The people below all want to do a workshop at the weekend. Read the descriptions of eight workshops.",
+ {id:"r1", title:"Summer Camps", intro:"The young people below all want to go to a summer camp. Read the descriptions of eight camps.",
   texts:{
-   A:["Pottery for Everyone","Make your own cups and plates in our sunny studio.","Classes are on Saturday mornings and are open to beginners of all ages.","All materials are included in the price."],
-   B:["Junior Chefs","Young cooks aged 10 to 14 learn to prepare healthy meals from around the world.","Every Sunday afternoon we cook a different country's food.","At the end, parents are invited to try the dishes."],
-   C:["Film Club Lab","Write, shoot and edit a short film in just one weekend.","You'll need your own phone or camera.","Our team of real film-makers will help you, but you must have some experience of editing."],
-   D:["Street Dance Crew","Learn the latest moves with our energetic teachers.","No experience is needed.","Sessions take place on Friday evenings, so they're perfect for anyone who's busy at the weekend."],
-   E:["Comic Creators","Do you love drawing?","Learn how to tell a story in pictures and create your own comic.","On the last day, we print everyone's work in a real book that you can take home."],
-   F:["Garden Detectives","Spend Saturday outdoors in the city park learning about insects, birds and plants.","Bring a notebook and waterproof boots.","This workshop is ideal for curious young scientists."],
-   G:["Code Your Game","Teenagers with no programming experience design and build a simple video game on our computers.","Sessions are on Sunday mornings in the library.","At the end, you can play each other's games."],
-   H:["Music Makers","Bring your instrument and play in a band with other young musicians.","You need to read music and have played for at least two years.","We perform a concert for families on the final weekend."]},
+   A:{t:"Lakeside Adventure", f:["Spend two weeks by the lake in July,","canoeing, climbing and sleeping in tents.","You must be able to swim 200 metres","before you arrive.","Groups are mixed, from 12 to 16."]},
+   B:{t:"City Theatre Camp", f:["Every weekday morning in August,","young actors rehearse a musical in the city centre.","Afternoons are free,","and the show is performed for families on the last Friday.","No experience is needed."]},
+   C:{t:"Wild Kitchen", f:["Learn to cook over a fire","and find food in the forest.","This one-week camp is for teenagers aged 14 to 17.","We sleep in wooden cabins,","so you won't need a tent.","All our meals are vegetarian."]},
+   D:{t:"Code & Create", f:["Design your own website or app","with help from university students.","The camp only runs in the mornings,","and you can bring your own laptop or use ours.","It's perfect for complete beginners."]},
+   E:{t:"Star Riders", f:["Already know how to ride?","Improve your skills on our horses","and take an official riding exam at the end of the week.","Courses for experienced riders run in July and August;","beginners are welcome in September."]},
+   F:{t:"Language Village", f:["Practise your English","with young people from ten different countries.","Lessons are in the morning,","and in the afternoon there are sports and trips.","Students stay with local families","for either two or four weeks."]},
+   G:{t:"Sea Science Week", f:["Study dolphins and sea birds","with real marine biologists.","You'll spend most days on our boat,","so you shouldn't get seasick easily.","There are only eight places,","so book early."]},
+   H:{t:"Paint the Mountains", f:["Draw and paint outdoors in the mountains.","All materials are included,","and brothers and sisters who come together pay less.","Everyone sleeps in a hostel with shared rooms."]}},
   people:[
-   {n:"Marta", t:["Marta is 12 and enjoys cooking.","She wants to learn recipes from different countries","and would like her family to taste what she makes."], ans:"B", key:[0,2], why:"Junior Chefs is for ages 10–14, cooks food from other countries and invites parents to try it."},
-   {n:"Oier", t:["Oier loves computer games","and would like to create one himself.","He has never written any code before."], ans:"G", key:[0], why:"Code Your Game is for teenagers with no programming experience who build their own game."},
-   {n:"Sofía", t:["Sofía draws all the time.","She would like to tell stories with her drawings","and keep something she has made at the end."], ans:"E", key:[1,2], why:"Comic Creators teaches you to tell stories in pictures and you take home a printed book."},
-   {n:"Jon", t:["Jon plays the guitar and has had lessons for three years.","He'd like to play with other people","and perform for an audience."], ans:"H", key:[0,1,2], why:"Music Makers needs two years' experience, you play in a band and there's a concert."},
-   {n:"Irene", t:["Irene is interested in nature and animals.","She prefers being outside","to sitting in a classroom."], ans:"F", key:[0], why:"Garden Detectives is outdoors in the park, learning about insects, birds and plants."}]},
- {id:"r2", title:"Holiday Places to Stay", intro:"The people below are all looking for somewhere to stay on holiday. Read the descriptions of eight places.",
+   {n:"Lucy", f:["Lucy loves acting","and wants to spend her mornings doing it,","but she plays tennis every afternoon.","She has never been on a stage before."],
+    need:[[0,[1]],[1,[0]],[2,[2]],[3,[4]]], ans:"B", trap:["D","Code & Create también es por la mañana y para principiantes, pero no tiene nada de teatro."],
+    why:"City Theatre Camp: hay teatro (young actors rehearse a musical), solo por las mañanas (every weekday morning), las tardes quedan libres (afternoons are free) y no hace falta experiencia (no experience is needed)."},
+   {n:"Ben", f:["Ben is 15","and would like to cook outdoors.","He doesn't eat meat,","and he hates sleeping in tents."],
+    need:[[0,[2]],[1,[0,1]],[2,[5]],[3,[3,4]]], ans:"C", trap:["A","Lakeside Adventure es al aire libre y para su edad, pero se duerme en tiendas de campaña."],
+    why:"Wild Kitchen: es para 14-17 años, se cocina al fuego en el bosque, todo es vegetariano y se duerme en cabañas (you won't need a tent)."},
+   {n:"Grace", f:["Grace and her younger brother","want to go to a camp together.","They both enjoy art","and would like to spend as little as possible."],
+    need:[[1,[2]],[2,[0]],[3,[2,1]]], ans:"H", trap:["A","Lakeside Adventure admite grupos mezclados de edades, pero no tiene nada de arte."],
+    why:"Paint the Mountains: es de dibujo y pintura, y los hermanos que van juntos pagan menos (y los materiales están incluidos)."},
+   {n:"Daniel", f:["Daniel wants to improve his English","and meet people from other countries.","He'd also like to do some sport,","and he can only be away for two weeks."],
+    need:[[0,[0]],[1,[1]],[2,[3]],[3,[5]]], ans:"F", trap:["A","Lakeside Adventure dura dos semanas y tiene deporte, pero no practicas inglés ni conoces gente de otros países."],
+    why:"Language Village: practicas inglés con jóvenes de diez países, hay deporte por las tardes y se puede ir dos semanas."},
+   {n:"Emma", f:["Emma has been riding horses for years","and wants to get a certificate to show how good she is.","She can only go away in July."],
+    need:[[0,[0,3]],[1,[2]],[2,[3]]], ans:"E", trap:["G","Sea Science Week también trabaja con animales, pero no tiene caballos ni examen oficial."],
+    why:"Star Riders: es para quien ya sabe montar, hay un examen oficial al final (el certificado) y los cursos para jinetes con experiencia son en julio y agosto."}]},
+
+ {id:"r2", title:"Books to Read", intro:"The teenagers below are all looking for a book. Read the descriptions of eight books.",
   texts:{
-   A:["Seaview Campsite","Wake up to the sound of the waves at this friendly campsite right on the beach.","Tents can be rented, and there's a shop for food.","Dogs are welcome but must be kept on a lead."],
-   B:["The Mountain Lodge","This wooden hotel high in the Pyrenees has views across the valley.","Guides take guests on walks every morning.","Note: there is no Wi-Fi, so it's perfect for a real break."],
-   C:["City Central Hostel","Cheap beds in shared rooms, two minutes from the main station.","The kitchen is open all day, so you can cook for yourself.","Popular with young travellers who want to explore the city on foot."],
-   D:["Farmhouse Rosa","Families can help feed the animals and collect eggs every morning.","Breakfast is made with fresh food from the farm.","The nearest town is a 20-minute drive away."],
-   E:["Hotel Elegance","A five-star hotel with a spa, swimming pool and a famous restaurant.","Rooms are large and luxurious.","Children under 12 cannot stay here."],
-   F:["Lakeside Cabins","Small cabins in the forest next to a quiet lake.","Each one has its own kitchen.","Boats and bikes can be borrowed for free, so it's great for active families."],
-   G:["Castle Rooms","Sleep like a king in a real 14th-century castle.","Each room is decorated with historic furniture.","Tours of the castle and its secret tunnels are included."],
-   H:["Surf House","A colourful guesthouse for surfers, with lessons for all levels.","Boards can be hired by the day.","Evening barbecues are organised on the terrace."]},
+   A:{t:"The Silent Planet Club", f:["Four friends build a radio","and receive strange messages from space.","It's the first book in a series of six,","so there's plenty more to read.","It's full of jokes and perfect for younger readers."]},
+   B:{t:"Under the Ice", f:["The true story of a team of scientists","who spent a whole winter in Antarctica.","The writer uses very short chapters","and lots of photos,","so it's easy to read in small pieces."]},
+   C:{t:"The Last Train", f:["A detective story set on a night train across Europe.","Who stole the diamond?","Readers follow the clues","and try to guess before the final chapter.","It's a complete story, not part of a series."]},
+   D:{t:"Kitchen Science", f:["More than fifty experiments you can do at home","using things you already have in the kitchen.","Each one takes less than twenty minutes,","and the instructions fit on one page."]},
+   E:{t:"My Year in Tokyo", f:["Sixteen-year-old Hana describes her year at a Japanese school","in the form of a diary.","It's funny and honest,","and it's also available as an audiobook","read by the author herself."]},
+   F:{t:"Dragons of the North", f:["A long fantasy adventure of over 600 pages,","with maps, magic and a huge battle at the end.","It's the third book in the series,","so you should read the others first."]},
+   G:{t:"The Football Diaries", f:["Kai dreams of playing for a big club,","but his family can't afford the boots.","A moving story about friendship and never giving up,","based on the life of a real player."]},
+   H:{t:"Ghosts of Hollow Lane", f:["Three short ghost stories,","each one scarier than the last.","Not for readers who frighten easily!","You can also listen to them in a free podcast."]}},
   people:[
-   {n:"The López family", t:["The López family have two young children who love animals.","They want to eat fresh, home-made food","and don't mind being far from town."], ans:"D", key:[0,1,2], why:"Farmhouse Rosa: feed the animals, fresh food from the farm, 20 minutes from town."},
-   {n:"Asier", t:["Asier is 19 and travelling alone.","He hasn't got much money","and wants to visit the city's sights by walking."], ans:"C", key:[0,2], why:"City Central Hostel is cheap, popular with young travellers who explore on foot."},
-   {n:"Carmen", t:["Carmen loves history.","She would like to stay somewhere old and unusual","and learn about the building."], ans:"G", key:[0,1,2], why:"Castle Rooms is a 14th-century castle with historic furniture and tours."},
-   {n:"The Petit family", t:["The Petit family enjoy cycling and being on the water.","They prefer cooking their own meals","in a peaceful place."], ans:"F", key:[0,1,2], why:"Lakeside Cabins: quiet lake, own kitchen, free boats and bikes."},
-   {n:"Nora", t:["Nora wants to disconnect from her phone and the internet.","She loves walking in the mountains","with an expert."], ans:"B", key:[0,1,2], why:"The Mountain Lodge is in the Pyrenees, has guided walks and no Wi-Fi."}]},
- {id:"r3", title:"Museums", intro:"The people below all want to visit a museum. Read the descriptions of eight museums.",
+   {n:"Noah", f:["Noah gets bored with long books","and prefers stories about things that really happened.","He reads on the bus,","so he likes chapters he can finish quickly."],
+    need:[[0,[2,4]],[1,[0]],[3,[2,4]]], ans:"B", trap:["G","The Football Diaries está basado en una vida real, pero no dice nada de capítulos cortos."],
+    why:"Under the Ice: es una historia real (the true story), con capítulos muy cortos, fácil de leer a ratos (in small pieces)."},
+   {n:"Chloe", f:["Chloe loves solving mysteries.","She wants to work out the answer herself","and doesn't want to start something","she'll have to continue in other books."],
+    need:[[0,[0,1]],[1,[2,3]],[2,[4]]], ans:"C", trap:["A","The Silent Planet Club tiene un misterio, pero es el primero de una serie de seis."],
+    why:"The Last Train: es una historia de detectives, el lector sigue las pistas para adivinar la respuesta y es una historia completa, no una serie."},
+   {n:"Isabel", f:["Isabel is interested in other cultures","and likes reading about teenagers' everyday lives.","She has a long car journey next month","and would rather listen than read."],
+    need:[[0,[0]],[1,[0,1]],[3,[3]]], ans:"E", trap:["H","Ghosts of Hollow Lane también se puede escuchar, pero son historias de fantasmas, no la vida de una adolescente en otra cultura."],
+    why:"My Year in Tokyo: una adolescente cuenta su año en un colegio japonés, en forma de diario, y existe en audiolibro."},
+   {n:"Harry", f:["Harry loves science","but doesn't enjoy reading long explanations.","He wants ideas for things to try","without buying anything special."],
+    need:[[0,[0]],[1,[3]],[2,[0]],[3,[1]]], ans:"D", trap:["B","Under the Ice es de científicos, pero cuenta una historia; no da ideas para hacer experimentos."],
+    why:"Kitchen Science: son experimentos que puedes hacer en casa con cosas que ya tienes, y las instrucciones caben en una página."},
+   {n:"Ruby", f:["Ruby loves being scared","and enjoys stories that aren't too long.","She'd also like to listen to them","without paying anything."],
+    need:[[0,[0,1,2]],[1,[0]],[2,[3]],[3,[3]]], ans:"H", trap:["E","My Year in Tokyo también tiene audiolibro, pero no da miedo ni dice que sea gratis."],
+    why:"Ghosts of Hollow Lane: son historias de fantasmas cortas y que dan miedo, y se pueden escuchar en un podcast gratis."}]},
+
+ {id:"r3", title:"Day Trips", intro:"The people below all want to go on a day trip. Read the descriptions of eight trips.",
   texts:{
-   A:["The Science Factory","Over 200 hands-on experiments for visitors of all ages.","Watch live shows in our laboratory every hour.","Open every day, including Mondays."],
-   B:["Museum of Fashion","Discover how clothes have changed over 300 years.","Our shop sells copies of famous designs.","Guided tours are only available in Spanish."],
-   C:["The Railway Museum","See old steam trains and climb into the driver's seat.","On Sundays, you can ride a real train around the park.","Perfect for train lovers of every age."],
-   D:["Ocean World","Walk through a glass tunnel surrounded by sharks and turtles.","Our experts explain how we protect sea animals.","Tickets are cheaper if you book online."],
-   E:["The Modern Art Gallery","Paintings and sculptures by artists from the last 50 years.","Free entry on the first Sunday of every month.","Workshops for teenagers are held every Saturday."],
-   F:["Museum of Toys","Toys and games from the last century, from wooden dolls to early video games.","Visitors can play with some of the old games.","Closed on Mondays."],
-   G:["The Roman Villa","Explore the remains of a Roman house with beautiful floor mosaics.","Actors in costume show how people lived 2,000 years ago.","Most of the visit is outdoors, so bring a hat in summer."],
-   H:["Space Centre","Real rockets, a planetarium and a virtual-reality trip to Mars.","Visitors can talk to scientists who work on space missions.","Booking is necessary at weekends."]},
+   A:{t:"Castle and Gardens", f:["Explore a 14th-century castle","with a guide dressed in medieval clothes.","The gardens have a maze for children.","The bus leaves at 9 a.m. and returns at 6 p.m.","Lunch is not included."]},
+   B:{t:"River Kayak Tour", f:["Paddle down a quiet river","and stop for a picnic lunch on a small island.","Our guides teach beginners","how to use a kayak safely.","Minimum age: 12."]},
+   C:{t:"Chocolate Factory Visit", f:["See how chocolate is made","and create your own bar to take home.","The whole tour is inside,","so it's a good choice on rainy days.","Under-10s go in free."]},
+   D:{t:"Mountain Train", f:["Travel up the mountain on an old steam train","and enjoy amazing views without walking.","There's a café at the top.","Wheelchair users are welcome:","the train has a special carriage."]},
+   E:{t:"Night Sky Walk", f:["After sunset, walk for two hours","to a hill far from the city lights.","An astronomer shows you the planets","through a large telescope.","Bring warm clothes."]},
+   F:{t:"Fossil Beach", f:["Search for fossils on the beach","with an expert who helps you identify what you find.","You can keep anything small.","The trip depends on the tide,","so the times change every week."]},
+   G:{t:"Cooking at the Farm", f:["Pick vegetables in the fields","and cook lunch with a professional chef.","All the food is included in the ticket.","The farm is only twenty minutes from the city by bus."]},
+   H:{t:"Theme Park Express", f:["The fastest rides in the country","and a water park, all with one ticket.","Not suitable for people who are afraid of heights.","The bus leaves very early, at 7 a.m."]}},
   people:[
-   {n:"Ane", t:["Ane is 15 and loves painting.","She wants to take part in an art activity","without spending any money."], ans:"E", key:[1,2], why:"The Modern Art Gallery has free entry one Sunday a month and workshops for teenagers."},
-   {n:"Hugo", t:["Hugo's grandfather used to drive trains.","They want to see old trains","and go on a short trip."], ans:"C", key:[0,1], why:"The Railway Museum has old steam trains and train rides on Sundays."},
-   {n:"Lucía", t:["Lucía is fascinated by the planets","and dreams of becoming an astronaut.","She'd love to ask real scientists questions."], ans:"H", key:[0,1], why:"Space Centre: planetarium, trip to Mars and you can talk to scientists."},
-   {n:"Daniel", t:["Daniel loves animals that live in the sea","and is interested in how we can look after them.","He wants to save money on tickets."], ans:"D", key:[0,1,2], why:"Ocean World has sea animals, explains how to protect them and online tickets are cheaper."},
-   {n:"Mikel", t:["Mikel's little brother wants to do experiments","and watch science shows.","They can only go on a Monday."], ans:"A", key:[0,1,2], why:"The Science Factory has experiments, live shows and is open on Mondays."}]},
- {id:"r4", title:"Phone Apps", intro:"The people below all want to download an app. Read the descriptions of eight apps.",
+   {n:"Mr and Mrs Wood", f:["Mr and Mrs Wood want to see beautiful scenery,","but Mr Wood can't walk far","because he uses a wheelchair.","They'd like to have a drink while they're there."],
+    need:[[0,[1]],[1,[1]],[2,[3,4]],[3,[2]]], ans:"D", trap:["A","Castle and Gardens tiene jardines bonitos, pero hay que recorrerlo a pie y no menciona sillas de ruedas."],
+    why:"Mountain Train: vistas increíbles sin caminar, adaptado a sillas de ruedas y con un café arriba."},
+   {n:"Leo", f:["Leo is 13","and loves being on the water.","He has never been in a kayak","and wants to eat outdoors."],
+    need:[[0,[4]],[1,[0]],[2,[2,3]],[3,[1]]], ans:"B", trap:["F","Fossil Beach es junto al agua, pero no se va en kayak ni se come al aire libre."],
+    why:"River Kayak Tour: es en el río, enseñan a principiantes, hay picnic en una isla y la edad mínima es 12."},
+   {n:"Amelia", f:["Amelia is fascinated by stars and planets.","She doesn't mind getting home late","and would like an expert to explain things."],
+    need:[[0,[2,3]],[1,[0]],[2,[2]]], ans:"E", trap:["F","Fossil Beach tiene un experto que te explica, pero no tiene nada que ver con las estrellas."],
+    why:"Night Sky Walk: un astrónomo enseña los planetas con un telescopio, y es después de la puesta de sol."},
+   {n:"The Patel family", f:["The Patel family want to do something indoors","because the forecast is bad.","Their children are 6 and 8,","and they'd like to bring home a souvenir."],
+    need:[[0,[2]],[1,[3]],[2,[4]],[3,[1]]], ans:"C", trap:["A","Castle and Gardens es para niños (tiene un laberinto), pero es al aire libre."],
+    why:"Chocolate Factory Visit: toda la visita es en interior (ideal si llueve), los menores de 10 entran gratis y te llevas tu tableta."},
+   {n:"Sam", f:["Sam loves cooking with fresh food.","He doesn't want to pay extra for lunch","and prefers somewhere not too far away."],
+    need:[[0,[0,1]],[1,[2]],[2,[3]]], ans:"G", trap:["A","Castle and Gardens es una excursión de un día, pero la comida no está incluida y la vuelta es a las 6."],
+    why:"Cooking at the Farm: recoges verduras y cocinas con un chef, la comida está incluida y está a veinte minutos en autobús."}]},
+
+ {id:"r4", title:"Sports Clubs", intro:"The people below all want to join a sports club. Read the descriptions of eight clubs.",
   texts:{
-   A:["WordWise","Learn ten new English words a day with fun games.","The app remembers which words you find difficult and repeats them.","Free, with no adverts."],
-   B:["FitQuest","Turn your exercise into an adventure: every kilometre you run helps your character in the story.","It works offline.","The full version costs 3 euros."],
-   C:["SnapRecipe","Take a photo of the food in your fridge and the app suggests recipes.","Videos show each step.","It is popular with students who live alone."],
-   D:["SleepWell","Relaxing sounds and stories to help you fall asleep.","The app also tells you how well you slept.","A monthly subscription is needed."],
-   E:["StudyPlanner","Organise your homework and exams in a calendar.","The app sends reminders before each deadline.","You can share your plan with classmates."],
-   F:["BirdSong","Record a bird singing and the app tells you which bird it is.","It includes maps of the best places to watch birds.","Great for walks in the countryside."],
-   G:["BandMate","Practise your instrument with a virtual band that plays along with you.","Choose from rock, pop or jazz.","It can't help beginners learn to read music."],
-   H:["CityGuide Live","Maps, events and restaurants in over 100 cities.","Local people write tips and reviews.","An internet connection is needed at all times."]},
+   A:{t:"Riverside Rowing", f:["Train on the river three mornings a week,","starting at 6.30 a.m.","You must be a strong swimmer.","Boats and equipment are provided."]},
+   B:{t:"Sunday Cycling Club", f:["Friendly rides of 30 to 60 km","every Sunday morning.","Riders of all levels are welcome,","and we always stop at a café halfway.","You'll need your own bike and helmet."]},
+   C:{t:"Climbing Wall", f:["Our indoor wall is open until 10 p.m.","every weekday.","Beginners can take a course of four lessons,","and climbing shoes can be hired at reception."]},
+   D:{t:"Five-a-side Football", f:["Teams of five play short matches","on Friday evenings.","You can sign up as a team","or on your own, and we'll find you one.","It's for over-16s only."]},
+   E:{t:"Table Tennis Academy", f:["Coaches who have played for the national team","help you prepare for competitions.","Players need at least two years' experience.","Training is on Tuesday and Thursday afternoons."]},
+   F:{t:"Yoga in the Park", f:["Relaxing classes in the open air","on Saturday mornings from April to October.","Classes are free:","just bring a mat.","In winter, we meet in the library."]},
+   G:{t:"Water Polo Juniors", f:["A team sport for good swimmers aged 12 to 15.","Training is on Monday and Wednesday evenings,","and there are matches against teams from other towns","most Saturdays."]},
+   H:{t:"Martial Arts Centre", f:["Learn karate or judo","in classes grouped by age.","Your first month is free,","so you can decide which one you prefer."]}},
   people:[
-   {n:"Paula", t:["Paula forgets her homework","and her exam dates.","She'd like to plan her studies with her friends."], ans:"E", key:[0,1,2], why:"StudyPlanner organises homework and exams, sends reminders and you can share it."},
-   {n:"Iker", t:["Iker wants to improve his English vocabulary","but doesn't want to pay","or see advertisements."], ans:"A", key:[0,2], why:"WordWise teaches vocabulary, is free and has no adverts."},
-   {n:"Maite", t:["Maite goes running in the mountains where there is no internet.","She gets bored","and would like her runs to be more fun."], ans:"B", key:[0,1], why:"FitQuest turns running into a story and works offline."},
-   {n:"Unai", t:["Unai has just moved into his own flat.","He doesn't know what to cook","with the food he has."], ans:"C", key:[0,2], why:"SnapRecipe suggests recipes from the food in your fridge, popular with students who live alone."},
-   {n:"Clara", t:["Clara has played the drums for years","and wants to practise","with other musicians at home."], ans:"G", key:[0], why:"BandMate gives you a virtual band to play along with (not for beginners)."}]},
- {id:"r5", title:"Volunteering Projects", intro:"The people below all want to volunteer this summer. Read the descriptions of eight projects.",
+   {n:"Olivia", f:["Olivia is 14 and swims very well.","She wants to be part of a team","and play against people from outside her town.","She's busy on weekday afternoons."],
+    need:[[0,[0]],[1,[0]],[2,[2]],[3,[1]]], ans:"G", trap:["A","Riverside Rowing es para buenos nadadores, pero no habla de equipo ni de partidos contra otros pueblos."],
+    why:"Water Polo Juniors: deporte de equipo para buenos nadadores de 12 a 15, entrena por la tarde-noche y juega contra equipos de otros pueblos."},
+   {n:"Jack", f:["Jack works until 8 p.m.","and wants to try a sport he has never done,","but he doesn't want to buy any equipment."],
+    need:[[0,[0]],[1,[2]],[2,[3]]], ans:"C", trap:["B","Sunday Cycling Club acepta todos los niveles, pero hay que llevar bici y casco propios."],
+    why:"Climbing Wall: abre hasta las 10, hay un curso para principiantes y los pies de gato se alquilan en recepción."},
+   {n:"Mia", f:["Mia wants to exercise outdoors,","but she can't spend any money,","and she's only free at weekends."],
+    need:[[0,[0]],[1,[2]],[2,[1]]], ans:"F", trap:["B","Sunday Cycling Club es al aire libre y en fin de semana, pero necesitas comprarte bici y casco."],
+    why:"Yoga in the Park: clases al aire libre, gratis y los sábados por la mañana."},
+   {n:"Thomas", f:["Thomas is 17","and wants to play a team sport with his friends,","but some weeks they can't find enough players."],
+    need:[[0,[4]],[1,[0,2]],[2,[3]]], ans:"D", trap:["G","Water Polo Juniors es un deporte de equipo, pero solo hasta los 15 años."],
+    why:"Five-a-side Football: es para mayores de 16, se juega en equipo y, si os faltan jugadores, te buscan uno."},
+   {n:"Alice", f:["Alice is ten","and can't decide between two sports.","She'd like to try them before her parents pay."],
+    need:[[0,[1]],[1,[0,3]],[2,[2]]], ans:"H", trap:["F","Yoga in the Park es gratis, pero es una sola actividad: no puede comparar dos deportes."],
+    why:"Martial Arts Centre: hay clases por edades, karate o judo, y el primer mes es gratis para decidir."}]},
+
+ {id:"r5", title:"Places to Eat", intro:"The people below are all looking for somewhere to eat. Read the descriptions of eight restaurants and cafés.",
   texts:{
-   A:["Beach Clean-Up","Help us keep the coast clean every Saturday morning.","Gloves and bags are provided.","Volunteers must be at least 14."],
-   B:["Animal Shelter","Walk dogs and play with cats waiting for a new home.","You need to commit to at least two afternoons a week.","Minimum age: 16."],
-   C:["Reading Buddies","Read stories with young children at the town library.","Perfect for patient people who love books.","Training is given on the first day."],
-   D:["Forest Rangers","Plant trees and repair paths in the national park.","Work is hard and outdoors, so you need to be fit.","Transport from the town centre is included."],
-   E:["Kitchen Helpers","Prepare and serve meals for people in need.","No cooking experience is necessary.","Shifts are in the evening."],
-   F:["Tech Help for Seniors","Teach older people how to use their phones and computers.","You need good computer skills.","Sessions are on weekday mornings."],
-   G:["Festival Crew","Work at the summer music festival: selling tickets, giving information and helping artists.","Volunteers get free entry to all concerts.","You must speak English."],
-   H:["Sports Coach Assistant","Help coaches run football and basketball camps for children aged 6 to 10.","You must have played a team sport yourself.","Free T-shirt and lunch every day."]},
+   A:{t:"The Green Bowl", f:["Everything on our menu is vegan,","and most dishes are also gluten-free.","It's a small place with only six tables,","so it's best to book."]},
+   B:{t:"Nonna's Kitchen", f:["Traditional Italian food","made by three generations of the same family.","On Sundays there's a special lunch for big groups,","and children eat for half price."]},
+   C:{t:"Sky Terrace", f:["Enjoy dinner on our roof","with views over the whole city.","Smart clothes are required,","and we're open until midnight."]},
+   D:{t:"Quick Noodle Bar", f:["Order on the screen","and your food is ready in five minutes.","We're right next to the bus station","and open from 7 a.m."]},
+   E:{t:"The Board Game Café", f:["Choose from over 300 games","while you enjoy snacks and drinks.","Our staff can teach you the rules.","Tables for large groups can be booked online."]},
+   F:{t:"Harbour Fish House", f:["Fresh fish straight from the boats","every morning.","Sit outside and watch the sea.","Closed on Mondays."]},
+   G:{t:"Burger Lab", f:["Create your own burger","from more than forty ingredients,","including meat-free options.","Students get 20% off with their card."]},
+   H:{t:"Tea & Pages", f:["A quiet café inside a second-hand bookshop.","You can read any book while you drink,","and there's free Wi-Fi.","No music, no noise."]}},
   people:[
-   {n:"Laia", t:["Laia is 15 and good with computers.","She enjoys helping older people","and is free in the mornings."], ans:"F", key:[0,1,2], why:"Tech Help for Seniors: computer skills, older people, weekday mornings."},
-   {n:"Xabi", t:["Xabi plays in a basketball team.","He likes working with young children","and wants to be outside."], ans:"H", key:[0,1], why:"Sports Coach Assistant: you must have played a team sport and you help with children's camps."},
-   {n:"Elena", t:["Elena loves music","and speaks English well.","She'd like to go to concerts without paying."], ans:"G", key:[0,1,2], why:"Festival Crew: music festival, English needed, free entry to concerts."},
-   {n:"Pablo", t:["Pablo is very sporty and loves nature.","He wants to do physical work","to help the environment."], ans:"D", key:[0,1], why:"Forest Rangers: planting trees in the park, hard outdoor work, you need to be fit."},
-   {n:"Irati", t:["Irati is 17 and adores animals.","She is free most afternoons","and wants a regular commitment."], ans:"B", key:[0,1,2], why:"Animal Shelter: animals, two afternoons a week, minimum age 16."}]}
+   {n:"Kate", f:["Kate doesn't eat meat or anything from animals.","She's meeting one friend","and doesn't want to arrive and find there's no space."],
+    need:[[0,[0]],[2,[2,3]]], ans:"A", trap:["G","Burger Lab tiene opciones sin carne, pero eso no significa que no lleven nada de origen animal."],
+    why:"The Green Bowl: todo es vegano (nada de origen animal) y, como es pequeño, se puede reservar."},
+   {n:"The Brown family", f:["The Brown family want a big Sunday lunch","with the grandparents.","There are eight of them, including two young children,","and they want to save money."],
+    need:[[0,[2]],[2,[2,3]],[3,[3]]], ans:"B", trap:["E","The Board Game Café admite grupos grandes, pero no habla de comida de domingo ni de descuentos para niños."],
+    why:"Nonna's Kitchen: comida especial de domingo para grupos grandes, y los niños pagan la mitad."},
+   {n:"Lily", f:["Lily needs to catch an early bus","and wants breakfast before she goes.","She doesn't have much time."],
+    need:[[0,[2]],[1,[3]],[2,[1]]], ans:"D", trap:["H","Tea & Pages es un café, pero no dice que abra temprano ni que esté junto a la estación."],
+    why:"Quick Noodle Bar: está al lado de la estación de autobuses, abre a las 7 y la comida está en cinco minutos."},
+   {n:"Max", f:["Max is having a birthday party for twelve friends.","They want to do something fun while they eat,","and he'd like to book in advance."],
+    need:[[0,[3]],[1,[0,1]],[2,[3]]], ans:"E", trap:["B","Nonna's Kitchen acepta grupos grandes, pero solo los domingos y no hay nada divertido que hacer."],
+    why:"The Board Game Café: hay juegos mientras comes y las mesas para grupos grandes se reservan por internet."},
+   {n:"Sophie", f:["Sophie wants to study for an exam","somewhere peaceful,","and she needs to go online."],
+    need:[[1,[0,3]],[2,[2]]], ans:"H", trap:["E","The Board Game Café es un sitio para pasar el rato, pero es todo menos tranquilo para estudiar."],
+    why:"Tea & Pages: es un café tranquilo, sin música ni ruido, y tiene wifi gratis."}]}
 ];
 
 /* ===== Banco ampliado: etiquetas por destreza, preguntas de escribir y generadores ===== */
@@ -2549,6 +2611,8 @@ async function main(){
     bag:{}, weapons:[], weapon:"none", coat:false, water:0, thirst:0, cards:{}, hallPass:{}
   });
   let state = fresh();
+  // Parámetros de prueba (?noche=1, ?luna=1, ?estrella=1, ?inocentes=1, ?tormenta=5): de la URL o, en Apps Script, del servidor (solo profes)
+  const URLQ = (()=>{ const u = new URLSearchParams(location.search), b = (BOOT && BOOT.q) || {}; return {get:k => u.has(k) ? u.get(k) : (k in b ? String(b[k]) : null)}; })();
   let saved = null;
   try { const raw = localStorage.getItem(SAVE_KEY); if(raw) saved = JSON.parse(raw); } catch(e){}
   if(BOOT && BOOT.state){ try { const srv = JSON.parse(BOOT.state); if(srv && (!saved || (srv.savedAt||0) >= (saved.savedAt||0))) saved = srv; } catch(e){} }
@@ -2626,7 +2690,8 @@ async function main(){
   }
   window.addEventListener("resize", resize);
   resize();
-  window.addEventListener("wheel", e=>{ FRUSTUM = clamp(FRUSTUM + Math.sign(e.deltaY)*0.5, 3.8, 9); resize(); }, {passive:true});
+  // Zoom solo con la rueda (o dos dedos en el panel táctil) sobre el propio reino: al desplazarse por la teoría o un reading no hace zoom detrás
+  window.addEventListener("wheel", e=>{ if(e.target !== renderer.domElement) return; const pn = document.getElementById("panel"); if(pn && pn.style.display==="block") return; FRUSTUM = clamp(FRUSTUM + Math.sign(e.deltaY)*0.5, 3.8, 9); resize(); }, {passive:true});
 
   const hemi = new THREE.HemisphereLight("#fff6e5", "#5a6b7a", 0.95);
   scene.add(hemi);
@@ -3947,7 +4012,7 @@ async function main(){
   // La fija el profe. Formato: "2027-01-15T06:00:00+01:00" (hora de España). null = sin fecha todavía.
   // Pruebas: ?tormenta=fin (escena final) · ?tormenta=5 (simula que faltan 5 días)
   const EXAM_AT = (BOOT && BOOT.examAt) || null;
-  const STORM_Q = new URLSearchParams(location.search).get("tormenta");
+  const STORM_Q = URLQ.get("tormenta");
   function daysLeft(){
     if(STORM_Q==="fin") return 0;
     if(STORM_Q!==null && STORM_Q!=="" && !isNaN(+STORM_Q)) return +STORM_Q;
@@ -4216,7 +4281,7 @@ async function main(){
         case "f": addRef(x,z, b.add(th.f, wx, y, wz, {s:1.5})); it.fires.push({x:wx, z:wz, y}); break;
         case "e": it.enemySpots.push({x:wx, z:wz}); break;
         case "b": { L.solid.add(wx+","+wz); const sh = (it.shelves = it.shelves||[]); const i = HALL_ORDER.indexOf(x+","+z); const hs = HALLS[r.hall].shelves; const o = makeShelf(i, r.hall); if(i >= hs.length){ o.position.set(wx, 0, wz); o.rotation.y = z===1 ? 0 : (x<W/2 ? Math.PI/2 : -Math.PI/2); g.add(o); addObj(x,z,o); break; } o.position.set(wx, 0, wz); o.rotation.y = z===1 ? 0 : (x<W/2 ? Math.PI/2 : -Math.PI/2); g.add(o); addObj(x,z,o); sh.push({x:wx, z:wz, i}); } break;
-        case "K": { L.solid.add(wx+","+wz); const c = makeChar((r.hall && HALLS[r.hall].model) || "keeper", g, {s:1.5}); c.g.position.set(wx, 0, wz); addObj(x,z,c.g); it.keeper = {x:wx, z:wz, c}; } break;
+        case "K": { const c = makeChar((r.hall && HALLS[r.hall].model) || "keeper", g, {s:1.5}); c.g.position.set(wx, 0, wz); addObj(x,z,c.g); it.keeper = {x:wx, z:wz, y:0, home:{x:wx, z:wz}, c, wait:2 + Math.random()*3, tx:null, tz:null}; } break;
         case "B": it.boss = {x:wx, z:wz}; break;
         case "C": { const c = makeChar("chest", g, {s:1.5}); c.g.position.set(wx, y, wz); addObj(x,z,c.g); it.chests.push({id:r.id+"C"+x+"_"+z, x:wx, z:wz, c, kind:["vida","pista","monedas","pluma"][it.chests.length%4]}); break; }
         case "L": { const c = makeChar("lever", g, {s:1.6}); c.g.position.set(wx, y, wz); addObj(x,z,c.g); it.levers.push({id:r.id+"L", x:wx, z:wz, c}); break; }
@@ -4668,6 +4733,26 @@ async function main(){
       onEnd:(ok)=>showPanel(sh.t, `<div class="fc-end"><div class="big">${ok===5 ? "🏆" : ok>=4 ? "🎉" : ok>=2 ? "📚" : "😬"}</div><p><b>${ok}/5</b>. ${ok>=4 ? "¡Muy bien! Este apartado lo llevas." : "Repasa las tarjetas que te faltan y vuelve a probar."}</p></div>`, "#c9a87a",
         [{t: ok>=4 ? "Volver a las tarjetas" : "Repasar las que no sé", f:()=>openShelf(rid, si, ok<4, true)}, {t:"📖 Ver la teoría", alt:true, f:()=>openTheory(rid, si)},{t:"Cerrar", alt:true, f:closePanel}])});
   }
+  // Guardián de la sala: respira (idle), pasea un poco de vez en cuando y se para a mirarte si te acercas
+  function updateKeeper(it, dt, busy){
+    const k = it.keeper, c = k.c; c.mix.update(dt);
+    const dP = Math.hypot(P.x-k.x, P.z-k.z);
+    if(busy || dP < 2.8){ k.tx = null; playAct(c, "idle"); c.g.rotation.y += (Math.atan2(P.x-k.x, P.z-k.z) - c.g.rotation.y) * Math.min(1, dt*6); return; }
+    if(k.tx===null){
+      k.wait -= dt; if(k.wait > 0){ playAct(c, "idle"); return; }
+      for(let t=0;t<12;t++){ const a = Math.random()*6.283, r = 0.8 + Math.random()*2.2, x = k.home.x + Math.cos(a)*r, z = k.home.z + Math.sin(a)*r;
+        if(!L.isSolid(x,z) && !L.isSolid(x+0.3,z) && !L.isSolid(x-0.3,z) && !L.isSolid(x,z+0.3) && !L.isSolid(x,z-0.3) && Math.abs(L.heightAt(x,z) - k.y) < 0.2){ k.tx = x; k.tz = z; break; } }
+      if(k.tx===null){ k.wait = 2; return; }
+    }
+    const dx = k.tx - k.x, dz = k.tz - k.z, d = Math.hypot(dx, dz);
+    if(d < 0.12){ k.tx = null; k.wait = 3 + Math.random()*5; playAct(c, "idle"); return; }
+    const sp = 0.9*dt, mx = dx/d*Math.min(sp, d), mz = dz/d*Math.min(sp, d);
+    const ox = k.x, oz = k.z; moveEnt(L, k, mx, mz, 0.25);
+    if(Math.hypot(k.x-ox, k.z-oz) < sp*0.3){ k.tx = null; k.wait = 1.5; playAct(c, "idle"); return; }
+    playAct(c, "walk");
+    c.g.position.set(k.x, k.y, k.z);
+    let rot = Math.atan2(dx, dz) - c.g.rotation.y; rot = Math.atan2(Math.sin(rot), Math.cos(rot)); c.g.rotation.y += rot*Math.min(1, dt*8);
+  }
   function talkKeeper(rid){
     const H = HALLS[rid], passed = state.hallPass[rid];
     const lines = (passed && H.passed) ? H.passed : (!passed && H.intro) ? H.intro : passed
@@ -4687,23 +4772,47 @@ async function main(){
   }
   /* ---------- Lector de readings: elegir texto y SUBRAYAR la justificación ---------- */
   const RL = "ABCDEFGH".split("");
+  // Reading tipo B1 Preliminary Part 2: elegir texto + justificar subrayando en la persona y en el texto.
+  // Cada intento baraja el orden de los textos (las letras cambian), así no se memoriza «Lucy = B».
   function runReadingSet(rid, si, opt={}){
     const S = RSETS[si], N = S.people.length;
-    const st = S.people.map(()=>({pick:null, und:{}, pu:{}}));   // und: frases subrayadas por texto; pu: partes subrayadas de la persona
+    const orig = Object.keys(S.texts), perm = orig.slice().sort(()=>Math.random()-0.5);
+    const at = L => perm[RL.indexOf(L)];                 // letra en pantalla → letra original
+    const shown = o => RL[perm.indexOf(o)];             // letra original → letra en pantalla
+    const st = S.people.map(()=>({pick:null, und:{}, pu:{}}));   // pick y und en letras ORIGINALES; pu: fragmentos de la persona
     let cur = 0, done = false;
-    const sent = L => S.texts[L].slice(1);
+    const NUM = ["①","②","③","④","⑤"], NCOL = ["#2f7fd1","#c2185b","#2e9d55","#c77d00","#7b4ab8"];
+    const grade = i => {
+      const P = S.people[i], s = st[i], letter = s.pick===P.ans;
+      const und = s.und[P.ans] || {}, okNeeds = P.need.map(([p, ev])=>ev.some(e=>und[e]));
+      const evAll = new Set(P.need.flatMap(([,ev])=>ev));
+      const extraT = Object.keys(und).filter(k=>und[k] && !evAll.has(+k)).length;
+      const needP = new Set(P.need.map(([p])=>p));
+      const okPerson = P.need.map(([p])=>!!s.pu[p]);
+      const extraP = Object.keys(s.pu).filter(k=>s.pu[k] && !needP.has(+k)).length;
+      const justified = okNeeds.every(Boolean) && extraT<=1, person = okPerson.every(Boolean) && extraP<=1;
+      return {letter, okNeeds, okPerson, justified, person, ok: letter && justified && person};
+    };
     const draw = ()=>{
-      const P = S.people[cur], s = st[cur];
-      const tabs = S.people.map((p,i)=>{ const x = st[i], res = done ? (grade(i).ok ? " ok" : " ko") : ""; return `<button class="rd-tab ${i===cur?"on":""}${x.pick?" has":""}${res}" data-i="${i}">${i+1}. ${p.n}${x.pick?` · ${x.pick}`:""}</button>`; }).join("");
-      const person = P.t.map((tx,j)=>`<span class="rd-s ${s.pu[j]?"u":""}" data-pj="${j}">${tx}</span>`).join(" ");
+      const P = S.people[cur], s = st[cur], g = done ? grade(cur) : null;
+      const tabs = S.people.map((p,i)=>{ const x = st[i], res = done ? (grade(i).ok ? " ok" : " ko") : ""; return `<button class="rd-tab ${i===cur?"on":""}${x.pick?" has":""}${res}" data-i="${i}">${i+1}. ${p.n}${x.pick?` · ${shown(x.pick)}`:""}</button>`; }).join("");
+      const needOfP = {}; P.need.forEach(([p],k)=>{ needOfP[p] = k; });
+      const person = P.f.map((tx,j)=>{ const k = needOfP[j], tag = done && k!==undefined ? `<sup style="color:${NCOL[k]}">${NUM[k]}</sup>` : "";
+        return `<span class="rd-s ${s.pu[j]?"u":""} ${done && k!==undefined ? "need" : ""}" data-pj="${j}" ${done && k!==undefined ? `style="box-shadow:inset 0 -3px 0 ${NCOL[k]}"` : ""}>${tx}</span>${tag}`; }).join(" ");
       const texts = RL.map(L=>{
-        const sel = s.pick===L, isAns = done && L===P.ans;
-        return `<div class="rd-card ${sel?"sel":""} ${isAns?"ans":""}"><div class="rd-h"><button class="rd-pick" data-l="${L}">${sel ? "✓ " : ""}${L}</button> <b>${S.texts[L][0]}</b></div>
-          <div class="rd-body">${sent(L).map((tx,j)=>{ const u = s.und[L] && s.und[L][j], key = done && isAns && P.key.includes(j);
-            return `<span class="rd-s ${u?"u":""} ${key?"key":""}" data-l="${L}" data-j="${j}">${tx}</span>`; }).join(" ")}</div></div>`; }).join("");
-      const g = done ? grade(cur) : null;
-      const fb = done ? `<div class="rd-fb ${g.ok?"ok":"ko"}">${g.ok ? "✓ ¡Correcto y bien justificado!" : g.letter ? "Texto correcto, pero <b>falta subrayar</b> la(s) frase(s) clave. En el examen no puntuaría." : `✗ La respuesta es <b>${P.ans}</b>.`}<br><small>${P.why}</small></div>` : "";
-      showPanel(`Reading ${si+1} · ${S.title}`, `<p class="rd-int"><small>${S.intro} <b>Para cada persona: 1) subraya lo que busca, 2) elige el texto, 3) subraya en el texto las frases que lo demuestran.</b></small></p>
+        const o = at(L), T = S.texts[o], sel = s.pick===o, isAns = done && o===P.ans, isTrap = done && P.trap && o===P.trap[0];
+        const evOf = {}; if(isAns) P.need.forEach(([,ev],k)=>ev.forEach(e=>{ if(evOf[e]===undefined) evOf[e] = k; }));
+        return `<div class="rd-card ${sel?"sel":""} ${isAns?"ans":""} ${isTrap?"trap":""}"><div class="rd-h"><button class="rd-pick" data-l="${o}">${sel ? "✓ " : ""}${L}</button> <b>${T.t}</b></div>
+          <div class="rd-body">${T.f.map((tx,j)=>{ const u = s.und[o] && s.und[o][j], k = evOf[j];
+            return `<span class="rd-s ${u?"u":""}" data-l="${o}" data-j="${j}" ${k!==undefined ? `style="box-shadow:inset 0 -3px 0 ${NCOL[k]}"` : ""}>${tx}</span>${k!==undefined ? `<sup style="color:${NCOL[k]}">${NUM[k]}</sup>` : ""}`; }).join(" ")}</div></div>`; }).join("");
+      let fb = "";
+      if(done){
+        const checks = P.need.map(([p,ev],k)=>`<div style="margin:2px 0"><b style="color:${NCOL[k]}">${NUM[k]}</b> «${P.f[p]}» ${g.letter ? (g.okNeeds[k] ? "✓ lo has demostrado en el texto" : "✗ te falta subrayar la prueba en el texto") : ""}${g.okPerson[k] ? "" : " · <i>no lo subrayaste en la persona</i>"}</div>`).join("");
+        const head = g.ok ? "✓ ¡Correcto y bien justificado!" : g.letter ? (g.justified ? "Texto correcto, pero falta subrayar bien lo que busca la persona." : "Texto correcto, pero la justificación no está completa. En el examen no puntuaría.") : `✗ El texto correcto es el <b>${shown(P.ans)}</b>${s.pick ? `, no el ${shown(s.pick)}` : ""}.`;
+        const trap = P.trap && (s.pick===P.trap[0] || !g.letter) ? `<div style="margin-top:4px"><b>Ojo con el ${shown(P.trap[0])}:</b> ${P.trap[1]}</div>` : "";
+        fb = `<div class="rd-fb ${g.ok?"ok":"ko"}">${head}${checks}${trap}<small>${P.why}</small></div>`;
+      }
+      showPanel(`Reading ${si+1} · ${S.title}`, `<p class="rd-int"><small>${S.intro} <b>Para cada persona: 1) subraya lo que busca (pulsa en las partes de su texto), 2) elige el texto que cumple <u>todo</u>, 3) subraya en ese texto la prueba de cada cosa.</b> Cuidado: varios textos cumplen casi todo.</small></p>
         <div class="rd-tabs">${tabs}</div>
         <div class="rd-person"><b>${P.n}</b><br>${person}</div>${fb}
         <div class="rd-texts">${texts}</div>`, "#9a8f86",
@@ -4716,12 +4825,6 @@ async function main(){
       panel.querySelectorAll(".rd-body .rd-s").forEach(e=>e.onclick = ()=>{ if(done) return; const L = e.dataset.l, j = +e.dataset.j; s.und[L] = s.und[L] || {}; s.und[L][j] = !s.und[L][j]; e.classList.toggle("u"); });
       panel.querySelectorAll(".rd-person .rd-s").forEach(e=>e.onclick = ()=>{ if(done) return; const j = +e.dataset.pj; s.pu[j] = !s.pu[j]; e.classList.toggle("u"); });
     };
-    // Correcto = texto correcto + todas las frases clave subrayadas (como mucho una de sobra) + al menos 2 partes subrayadas en la persona
-    const grade = i => { const P = S.people[i], s = st[i], letter = s.pick===P.ans;
-      const und = Object.entries((s.und[P.ans]||{})).filter(([,v])=>v).map(([k])=>+k);
-      const allKeys = P.key.every(k=>und.includes(k)), extra = und.filter(k=>!P.key.includes(k)).length;
-      const pu = Object.values(s.pu).filter(Boolean).length;
-      return {letter, ok: letter && allKeys && extra<=1 && pu>=2}; };
     const score = ()=> S.people.reduce((a,_,i)=>a+(grade(i).ok?1:0), 0);
     const finish = ()=>{
       done = true; cur = 0;
@@ -5979,9 +6082,9 @@ async function main(){
   /* Música por zonas. Lista ampliable sin tocar el código: musica.json en la carpeta de archivos (GitHub).
      Cada zona puede tener varias canciones: se van alternando. Si una zona no tiene, suena la de la zona «madre». */
   const MUSIC_KEYS = {overworld:"music-overwalk", plaza:"music-market", snow:"music-snow", lake:"music-lake", procession:"music-outside", battle:"music-battle", dungeon:"music-dungeon"};
-  const ZONE_ES = {campo:"overworld", plaza:"plaza", nieve:"snow", lago:"lake", granja:"procession", desierto:"desert", cementerio:"grave", bosque:"forest", noche:"night", tormenta:"storm", dragon:"dragon", lectura:"reading", combate:"battle", mazmorra:"dungeon", biblioteca:"library", botica:"botica", torre:"tower"};
+  const ZONE_ES = {campo:"overworld", plaza:"plaza", nieve:"snow", lago:"lake", granja:"procession", desierto:"desert", cementerio:"grave", bosque:"forest", noche:"night", tormenta:"storm", dragon:"dragon", lectura:"reading", combate:"battle", mazmorra:"dungeon", biblioteca:"library", botica:"botica", torre:"tower", encierro:"encierro"};
   const ZONE_PARENT = {desert:"overworld", grave:"overworld", forest:"overworld", library:"dungeon", botica:"library", tower:"dungeon"};
-  const ZONE_OVERLAY = ["night","storm","dragon"];          // solo suenan si tienen canciones propias
+  const ZONE_OVERLAY = ["night","storm","dragon","encierro"];          // solo suenan si tienen canciones propias
   const MAX_VOL = 0.33, FADE_ZONE = 2.4, FADE_FAST = 1.2;
   const TRACKS = {};
   const PLAYLISTS = {}; Object.keys(MUSIC_KEYS).forEach(k=>{ if(ASSET[MUSIC_KEYS[k]]) PLAYLISTS[k] = [ASSET[MUSIC_KEYS[k]]]; });
@@ -6019,7 +6122,7 @@ async function main(){
     if(focusNow && PLAYLISTS.reading && PLAYLISTS.reading.length) n = "reading";
     const z = resolveZone(n);
     if(!z || track===z) return;
-    const combat = z==="battle" || track==="battle";
+    const combat = z==="battle" || track==="battle" || z==="encierro" || track==="encierro";
     fadeTime = combat ? FADE_FAST : FADE_ZONE;
     track = z;
     const T = musicTrack(z);
@@ -6043,6 +6146,7 @@ async function main(){
   function toggleMusic(){ musicOn = !musicOn; const T = track && musicTrack(track); if(musicOn && T) T.a.play().catch(()=>{}); toast(musicOn ? "Música: sí" : "Música: no"); }
   // Lo que suena fuera: el dragón, la tormenta o la noche mandan si tienen canciones propias
   function musicOutside(){
+    if(encierro && resolveZone("encierro")==="encierro") return "encierro";
     if(flight && resolveZone("dragon")==="dragon") return "dragon";
     if(stormNowLevel>0.75 && resolveZone("storm")==="storm") return "storm";
     if(nightLevel>0.6 && resolveZone("night")==="night") return "night";
@@ -6305,6 +6409,7 @@ async function main(){
           if(d<2.3 && boss.cool<=0 && !busy && boss.hp>0 && !dead) startDuel();
         }
       }
+      if(it.keeper) updateKeeper(it, dt, busy);
       if(it.isTower && it.guard){
         const gd = it.guard; gd.mix.update(dt);
         if(gd.lock>0){ gd.lock-=dt; if(gd.lock<=0 && !gd.beaten) playAct(gd,"idle",false); }
@@ -6567,14 +6672,14 @@ async function main(){
   }
   setTrack("plaza");
 
-  window.__game = { sync:()=>scheduleSync(true), startFlight, land, get flight(){return flight;}, dragon, prop, runReadingSet, makeChar, playAct, loadChar, get H(){return H;}, OUT, doors, get npcList(){return npcs;}, treeAt, water, showNotInvited, dropLoot, get bossObj(){return boss;}, get foes(){return foes;}, tracks:()=>TRACKS, get track(){return track;}, scene, outside, ob, bedMat, get quiz(){return quiz;}, answer:(ok)=>{ if(!quiz) return "noquiz"; if(quiz.answered){ advanceQ(); return "adv"; } answerQ(ok?quiz.q.a:(quiz.opts?quiz.opts.find(o=>o!==quiz.q.a):"zzz")); return "ans"; }, startPractice, openDesk, enterTower, startEncierro, get encierro(){return encierro;}, syncZoneState, mazeGates, get mazePath(){return mazePath;}, get P(){return P;}, get state(){return state;}, enterCastle, exitCastle, get mode(){return mode;}, get enemies(){return enemies;}, get boss(){return boss;}, talk:id=>talk(npc(id)), teleport:(x,z)=>{P.x=x;P.z=z;P.y=L.heightAt(x,z);}, get cur(){return cur;}, setZoom:f=>{FRUSTUM=f;resize();} };
+  window.__game = { sync:()=>scheduleSync(true), startFlight, land, get flight(){return flight;}, dragon, prop, runReadingSet, makeChar, playAct, loadChar, get H(){return H;}, OUT, doors, get npcList(){return npcs;}, treeAt, water, showNotInvited, dropLoot, get bossObj(){return boss;}, get foes(){return foes;}, tracks:()=>TRACKS, get track(){return track;}, scene, outside, ob, bedMat, get quiz(){return quiz;}, answer:(ok)=>{ if(!quiz) return "noquiz"; if(quiz.answered){ advanceQ(); return "adv"; } answerQ(ok?quiz.q.a:(quiz.opts?quiz.opts.find(o=>o!==quiz.q.a):"zzz")); return "ans"; }, startPractice, openDesk, enterTower, startEncierro, get encierro(){return encierro;}, syncZoneState, mazeGates, get mazePath(){return mazePath;}, get P(){return P;}, get state(){return state;}, enterCastle, exitCastle, get mode(){return mode;}, get enemies(){return enemies;}, get boss(){return boss;}, talk:id=>talk(npc(id)), teleport:(x,z)=>{P.x=x;P.z=z;P.y=L.heightAt(x,z);}, get cur(){return cur;}, setZoom:f=>{FRUSTUM=f;resize();}, get zoom(){ return FRUSTUM; } };
   let paceT = 0;
   const clock = new THREE.Clock();
   let fps=0, fc=0, ft=0;
   window.__fps = ()=>fps; window.__night = ()=>({n:nightLevel, h:hemi.intensity, s:sun.intensity, t:torch.intensity, f:fireLights.map(l=>l.intensity), halos:halos.visible, glows:glowList.length});
   /* ===================== Noche en el reino ===================== */
   // Anochecer y amanecer reales de Pamplona. ?noche=1 / ?noche=0 para probar.
-  const NIGHT_FORCE = new URLSearchParams(location.search).get("noche");
+  const NIGHT_FORCE = URLQ.get("noche");
   // Noche mágica: más oscura y azul-violeta, con la luz cálida de faroles, velas y luciérnagas
   const NIGHT_BG = new THREE.Color("#0b1028"), HEMI_DAY = 0.95, HEMI_NIGHT = 0.15, SUN_DAY = 1.05, SUN_NIGHT = 0.07;
   const SUN_DAY_C = new THREE.Color("#fff1d6"), SUN_NIGHT_C = new THREE.Color("#8ea6ff");
@@ -6727,7 +6832,7 @@ async function main(){
 
   /* ===================== Más magia en el reino ===================== */
   // Pruebas: ?luna=1 fuerza la luna llena · ?estrella=1 hace caer estrellas enseguida
-  const QS = new URLSearchParams(location.search);
+  const QS = URLQ;
   const mkTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return new THREE.CanvasTexture(c); };
   const flareTex = mkTex(64, 64, (g)=>{ const gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,"rgba(255,255,255,1)"); gr.addColorStop(0.2,"rgba(255,250,220,0.85)"); gr.addColorStop(0.55,"rgba(255,220,140,0.25)"); gr.addColorStop(1,"rgba(255,200,120,0)"); g.fillStyle = gr; g.fillRect(0,0,64,64); });
   const addSprite = (tex, color, sc, parent) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, color, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})); sp.scale.setScalar(sc); (parent||outside).add(sp); return sp; };
@@ -6952,7 +7057,7 @@ async function main(){
   function updateLetters(dt){ letters.forEach(l=>{ if(l.t<1){ l.t += dt/1.4; l.sp.position.y += dt*0.6; l.sp.material.opacity = 1 - l.t; if(l.t>=1) l.sp.visible = false; } }); }
 
   // --- 28 de diciembre: Día de los Inocentes
-  const INOCENTES = (()=>{ const q = new URLSearchParams(location.search).get("inocentes"); if(q==="1") return true; if(q==="0") return false;
+  const INOCENTES = (()=>{ const q = URLQ.get("inocentes"); if(q==="1") return true; if(q==="0") return false;
     const d = new Date().toLocaleDateString("en-CA", {timeZone:"Europe/Madrid"}); return d.slice(5)==="12-28"; })();
   const flipName = s => s.replace(/(\S+)$/, w=>{ const r = [...w.toLowerCase()].reverse().join(""); return r.charAt(0).toUpperCase() + r.slice(1); });
   let inocentesDone = false;
@@ -6964,6 +7069,131 @@ async function main(){
   window.__eggs = {gromShow, goldenInk, get grom(){ return grom; }, get gold(){ return goldT; }, get kp(){ return konamiPos; }};
   leaves.forEach(l=>{ outside.remove(l.sp); });   // las hojas volando se quitaron: solo se mecen los árboles
   function updateEggs(dt, n){ updateGrom(dt); updateGolden(dt); updateLetters(dt); updateInocentes(); }
+  /* ===================== Horario del reino, descansos y cartas del cuervo ===================== */
+  // La hora la da el servidor (cambiar el reloj del ordenador no sirve de nada)
+  const SERVER_OFF = (BOOT && BOOT.serverNow) ? BOOT.serverNow - Date.now() : 0;
+  const nowS = () => Date.now() + SERVER_OFF;
+  const HORARIO = (BOOT && BOOT.role==="alumno" && Array.isArray(BOOT.horario)) ? BOOT.horario : null;   // profes y demo: sin horario
+  const MAD = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Madrid", weekday:"short", hour:"2-digit", minute:"2-digit", hour12:false});
+  function madrid(t){ const parts = MAD.formatToParts(new Date(t)), g = k => (parts.find(p=>p.type===k)||{}).value;
+    return {wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday")), min:(+g("hour")%24)*60 + +g("minute")}; }
+  function minsToClose(t){ if(!HORARIO) return Infinity; const m = madrid(t), r = (HORARIO[m.wd]||[]).find(([a,b])=>m.min>=a && m.min<b); return r ? r[1]-m.min : 0; }
+  function nextOpenTxt(t){
+    if(!HORARIO) return "mañana"; const m = madrid(t), N = ["el domingo","el lunes","el martes","el miércoles","el jueves","el viernes","el sábado"], hh = x => Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
+    for(let k=0;k<8;k++){ const d = (m.wd+k)%7, st = (HORARIO[d]||[]).map(r=>r[0]).filter(a=>k>0 || a>m.min).sort((a,b)=>a-b);
+      if(st.length) return (k===0 ? "hoy a las " : k===1 ? "mañana a las " : N[d]+" a las ") + hh(st[0]); }
+    return "pronto";
+  }
+  const NIGHT_JOKES = [
+    ["🌙","El reino duerme","Los faroles están apagados, los guardianes roncan y hasta Grom se ha puesto el pijama. Las puertas abren {ABRE}. Ahora toca descansar… y dejar la pantalla."],
+    ["😴","¿Aún sigues aquí?","Hasta Grom se ha ido a dormir, y eso que es la procrastinación en persona. Seguimos {ABRE}."],
+    ["🦉","¿Otra vez tú?","Las tortugas del lago ya van por su tercer sueño. Fergus dice que mientras duermes tu cerebro guarda lo que has estudiado hoy (es verdad, lo dice la ciencia)."],
+    ["🐉","ZZZzzz…","Ember, el dragón, ronca y echa una nube de humo que dice «a la cama». Mañana más."]];
+  function lockOverlay(ico, title, text, opts={}){
+    let el = $("lockOv"); if(el) el.remove();
+    el = document.createElement("div"); el.id = "lockOv";
+    el.style.cssText = "position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#2b2350 0%,#140f29 55%,#07050f 100%);font-family:inherit";
+    el.innerHTML = `<div style="max-width:520px;text-align:center;background:linear-gradient(#f4e6c4,#e8d3a5);color:#3a2a10;border-radius:14px;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 2px #c9a86a">
+      <div style="font-size:46px">${ico}</div><h2 style="margin:6px 0 12px;color:#7a1f14">${title}</h2><p style="font-size:17px;line-height:1.55;margin:0">${text}</p>
+      <p id="lockSub" style="margin-top:14px;font-size:15px;opacity:.8">${opts.sub||""}</p>${opts.button ? `<button id="lockBtn" style="margin-top:14px;display:none">${opts.button}</button>` : ""}</div>`;
+    document.body.appendChild(el); return el;
+  }
+  let nightShown = false, closeWarned = false, closePending = 0;
+  function goToSleep(){
+    if(nightShown) return; nightShown = true;
+    try { save(); scheduleSync(true); } catch(e){}
+    if(quiz){ quiz = null; panelLock = false; } closePanel();
+    const j = NIGHT_JOKES[Math.floor(Math.random()*NIGHT_JOKES.length)];
+    lockOverlay(j[0], j[1], j[2].replace("{ABRE}", nextOpenTxt(nowS())), {sub:"Cierra esta pestaña y deja el móvil o el ordenador un rato. 🌌"});
+  }
+  function checkSchedule(dt){
+    if(!HORARIO || nightShown || !state.name) return;
+    const left = minsToClose(nowS());
+    if(left <= 0){
+      if(quiz && closePending < 300){ closePending += dt; return; }   // deja terminar la prueba (hasta 5 minutos)
+      goToSleep(); return;
+    }
+    if(left <= 10 && !closeWarned){ closeWarned = true;
+      toast(`🏮 El sereno empieza a apagar los faroles: el reino cierra en <b>${Math.ceil(left)} minutos</b>. Termina lo que estés haciendo.`, 6); }
+  }
+
+  // Descanso: con hora y media seguida jugando, toca parar al menos 5 minutos (o dejarlo por hoy)
+  const SESSION_MAX = 90*60, REST_MIN = 5*60;
+  function restScreen(leaving){
+    const until = state.restUntil || (nowS() + REST_MIN*1000);
+    const el = leaving
+      ? lockOverlay("🌿","¡Buen trabajo por hoy!","Hora y media de reino da para mucho. Ahora cierra la pantalla, sal a que te dé el aire o haz otra cosa. Mañana seguimos, y lo que has estudiado se habrá asentado.", {sub:"", button:"Vale, vuelvo al reino"})
+      : lockOverlay("🍵","Descanso de 5 minutos","Fergus te ha preparado una infusión imaginaria. Levántate, mira por la ventana algo lejano y estira un poco. Los ojos (y el cerebro) te lo agradecerán.", {sub:"", button:"Volver al reino"});
+    const tick = ()=>{ if(!el.isConnected) return; const left = Math.max(0, Math.ceil((until - nowS())/1000)), sub = $("lockSub");
+      if(left > 0){ sub.textContent = `Podrás volver dentro de ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}.`; setTimeout(tick, 1000); }
+      else { sub.textContent = leaving ? "Si de verdad quieres volver, ya puedes… pero mejor mañana. 😉" : "¡Listo! Ya puedes volver."; const b = $("lockBtn"); if(b){ b.style.display = ""; b.onclick = ()=>{ el.remove(); state.restUntil = 0; state.sess = {t:0, last:nowS()}; save(); }; } } };
+    tick();
+  }
+  function askRest(){
+    closePanel();
+    showPanel("🍵 Druida Fergus", `<p>«Llevas <b>hora y media</b> seguida en el reino. Eso es mucho esfuerzo… y tus ojos piden una pausa.»</p><p>«Descansa al menos <b>5 minutos</b> lejos de la pantalla, o déjalo por hoy: lo que has estudiado se guarda mejor si descansas.»</p>`, "#6fb36a", [
+      {t:"Descansar 5 minutos", f:()=>{ closePanel(); state.restUntil = nowS() + REST_MIN*1000; save(); restScreen(false); }},
+      {t:"Lo dejo por hoy", alt:true, f:()=>{ closePanel(); state.restUntil = nowS() + REST_MIN*1000; save(); try { scheduleSync(true); } catch(e){} restScreen(true); }}]);
+  }
+  let restAsked = 0;
+  function trackSession(dt){
+    if(STAFF || !state.name || nightShown) return;
+    if(state.restUntil && state.restUntil > nowS()){ if(!$("lockOv")) restScreen(false); return; }
+    if(document.hidden || Date.now()-lastInput > 90000) return;
+    const now = nowS(); state.sess = state.sess || {t:0, last:now};
+    if(now - state.sess.last > 10*60*1000) state.sess.t = 0;     // 10 minutos sin jugar = sesión nueva
+    state.sess.t += dt; state.sess.last = now;
+    // Si cierra el aviso sin elegir, vuelve a salir a los 2 minutos
+    if(state.sess.t >= SESSION_MAX && !quiz && !$("lockOv") && Date.now() - restAsked > 120000){ restAsked = Date.now(); askRest(); }
+  }
+
+  // Cartas del cuervo mensajero: una al día, con consejos para estudiar también sin pantalla
+  const LETTERS = [
+    ["Druida Fergus", t=>`Esta noche, antes de cenar, explícale a alguien de tu casa <b>${t}</b>. Si lo entienden ellos, es que lo dominas tú.`],
+    ["Nubia la Oráculo", t=>`Las estrellas dicen que esta semana te toca repasar en tu cuaderno <b>${t}</b>. Diez minutos, sin pantalla.`],
+    ["Estela la astrónoma", ()=>`<i>Today, listen to one song in English and write down three words you don't know. Then look them up!</i>`],
+    ["Reina Eloísa", ()=>`Coge papel y boli y escribe cinco frases sobre tu fin de semana en pasado. Las tintas del reino se alimentan de papel de verdad.`],
+    ["Morgana la bruja", ()=>`Receta para la memoria: lee en voz alta una página de tu libro de inglés. La voz fija las palabras como el fuego fija una poción.`],
+    ["Druida Fergus", ()=>`Haz diez tarjetas de papel con palabras que te cuesten: inglés por un lado, español por el otro. Llévalas en el bolsillo y repásalas en el autobús.`],
+    ["Grom el Tachado", t=>`Psst… no abras tu libro de inglés hoy. Ni se te ocurra repasar <b>${t}</b>. Déjalo para mañana… <i>(Si le haces caso, gana él.)</i>`],
+    ["Brunilda la herrera", ()=>`Golpe a golpe se forja una espada: quince minutos al día valen más que tres horas la víspera del examen.`],
+    ["Donja el Brujo", ()=>`¡Aúpa, chiquitín! Mira un vídeo cortito en inglés con los subtítulos en inglés. Y no vale quedarse dormido.`],
+    ["Nubia la Oráculo", ()=>`Copia en tu cuaderno tres preguntas que hayas fallado esta semana y vuelve a hacerlas mañana sin mirar. Las estrellas no mienten: funciona.`]];
+  let letterFree = 0;
+  function trackLetter(dt){
+    if(!state.name || nightShown || $("lockOv")) return;
+    const day = new Date(nowS()).toLocaleDateString("en-CA", {timeZone:"Europe/Madrid"});
+    if(state.letterDay === day) return;
+    const weeklyDone = !state.pact || (state.pace && state.pace.shown === state.pace.wk);
+    const free = !panelOpen() && !quiz && !flight && mode==="outside" && weeklyDone;
+    letterFree = free ? letterFree + dt : 0;
+    if(letterFree < 150) return;
+    letterFree = 0; state.letterDay = day; state.letterN = (state.letterN||0) + 1; save();
+    const wt = weakestTags(1)[0], tema = wt && TAGS[wt] ? TAGS[wt].l : "los tiempos del pasado";
+    const [who, fn] = LETTERS[(state.letterN - 1) % LETTERS.length];
+    showPanel("🐦‍⬛ Un cuervo mensajero", `<p>Un cuervo se posa a tu lado y deja caer una carta lacrada. Es de <b>${who}</b>:</p><div style="background:#fff7e6;border-left:4px solid #c8925e;border-radius:8px;padding:10px 12px;margin:8px 0">«${fn(tema)}»</div><p><small>Hoy es un consejo para fuera del juego: lo que practicas con papel, voz y cuaderno también cuenta.</small></p>`, "#3a3346",
+      [{t:"¡Lo haré!", f:closePanel}]);
+  }
+
+  // Permiso para jugar en clase: cartel «Autorizado por…» (solo en horario escolar y mientras dure el permiso)
+  const ESCOLAR = (BOOT && BOOT.role==="alumno" && Array.isArray(BOOT.escolar)) ? BOOT.escolar : null;
+  let permiso = (BOOT && BOOT.permiso) || null;
+  const badge = document.createElement("div"); badge.id = "permBadge";
+  badge.style.cssText = "position:fixed;top:96px;left:12px;z-index:8000;display:none;background:#e7f6e9;color:#1f5a2a;border:2px solid #4fa35a;border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap";
+  document.body.appendChild(badge);
+  function enEscolar(t){ if(!ESCOLAR) return false; const m = madrid(t); return (ESCOLAR[m.wd]||[]).some(([a,b])=>m.min>=a && m.min<b); }
+  let permT = 0;
+  function updatePermiso(dt){
+    if(!ESCOLAR) return;
+    permT += dt;
+    if(permT > 60 && window.google && google.script && google.script.run){ permT = 0;
+      google.script.run.withSuccessHandler(r=>{ if(r) permiso = r.permiso || null; }).getPermiso(); }
+    const now = nowS(), on = !!permiso && permiso.fin > now && enEscolar(now);
+    badge.style.display = on ? "block" : "none";
+    if(on) badge.textContent = `✅ Autorizado por ${permiso.by} · hasta las ${new Date(permiso.fin).toLocaleTimeString("es-ES", {hour:"2-digit", minute:"2-digit", timeZone:"Europe/Madrid"})}`;
+  }
+  function updateLife(dt){ checkSchedule(dt); trackSession(dt); trackLetter(dt); updatePermiso(dt); }
+  window.__life = { setPermiso:(p)=>{ permiso = p; }, goToSleep, askRest, get sess(){ return state.sess; }, minsToClose:()=>minsToClose(nowS()), forceLetter:()=>{ state.letterDay = ""; letterFree = 999; } };
   window.__magic = { get fall(){ return fall; }, msg, owl, catchStar, shieldBeam, fullMoon };
   // --- Cada fotograma
   let magicT = 0;
@@ -7130,6 +7360,7 @@ async function main(){
     else flyMat.size = (LITE?15:19);
     try { updateMagic(dt, n); } catch(e){ console.error("magia:", e); }
     try { updateEggs(dt, n); } catch(e){ console.error("huevos:", e); }
+    try { updateLife(dt); } catch(e){ console.error("horario:", e); }
   }
 
   /* ===================== Monstruos de los caminos (fuera de los castillos) ===================== */

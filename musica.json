@@ -1,0 +1,26 @@
+{
+  "plaza":      ["market.webm"],
+  "campo":      ["overwalk.webm"],
+  "granja":     ["music.webm"],
+  "nieve":      ["snow.webm"],
+  "lago":       ["lake.webm"],
+  "mazmorra":   ["music-dungeon.webm"],
+  "combate":    ["music-battle.webm"],
+
+  "desierto":   ["desert.webm"],
+  "cementerio": ["cemetery.webm"],
+  "botica":     ["botica.webm"],
+  "torre":      ["tower.webm"],
+  "noche":      ["night.webm"],
+  "dragon":     ["dragon.webm"],
+  "encierro":   ["encierro.webm"],
+
+  "bosque":     [],
+  "biblioteca": [],
+  "tormenta":   [],
+  "lectura":    [],
+
+  "creditos": [
+    "Procession of the Dorian, High-Altitude Silence, Stone Hall Struggle, Market Day Mirth, Deep Dungeon Pulse, The Overwalk, Lakeside Arpeggio, Morgana, The Desert, Cemetery, The Tower, Fireflies Among Conifers, Dragofly y The Celtic Chase"
+  ]
+}
